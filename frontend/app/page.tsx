@@ -23,39 +23,56 @@ function formatCurrency(value: bigint, decimals: number): string {
   return `$${num.toFixed(2)}`
 }
 
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
+
 function HeroStats() {
   const { data: vault0 } = useReadContract({
     address: VAULT_MANAGER_ADDRESS,
     abi: VAULT_MANAGER_ABI,
     functionName: 'getVault',
     args: [0],
-    query: { enabled: !!VAULT_MANAGER_ADDRESS },
+    query: { enabled: !DEMO_MODE && !!VAULT_MANAGER_ADDRESS },
   })
   const { data: vault1 } = useReadContract({
     address: VAULT_MANAGER_ADDRESS,
     abi: VAULT_MANAGER_ABI,
     functionName: 'getVault',
     args: [1],
-    query: { enabled: !!VAULT_MANAGER_ADDRESS },
+    query: { enabled: !DEMO_MODE && !!VAULT_MANAGER_ADDRESS },
   })
   const { data: vault2 } = useReadContract({
     address: VAULT_MANAGER_ADDRESS,
     abi: VAULT_MANAGER_ABI,
     functionName: 'getVault',
     args: [2],
-    query: { enabled: !!VAULT_MANAGER_ADDRESS },
+    query: { enabled: !DEMO_MODE && !!VAULT_MANAGER_ADDRESS },
   })
   const { data: aum } = useReadContract({
     address: VAULT_MANAGER_ADDRESS,
     abi: VAULT_MANAGER_ABI,
     functionName: 'getTotalAUM',
-    query: { enabled: !!VAULT_MANAGER_ADDRESS },
+    query: { enabled: !DEMO_MODE && !!VAULT_MANAGER_ADDRESS },
   })
 
-  const totalAum = aum ?? BigInt(0)
-  const totalDepositsAll = (vault0?.[1] ?? BigInt(0)) + (vault1?.[1] ?? BigInt(0)) + (vault2?.[1] ?? BigInt(0))
-  const totalBadDebt = (vault0?.[4] ?? BigInt(0)) + (vault1?.[4] ?? BigInt(0)) + (vault2?.[4] ?? BigInt(0))
-  const vaultCount = [vault0, vault1, vault2].filter(v => v !== undefined).length
+  const Z = BigInt(0)
+  const USD = BigInt(1_000_000)
+
+  let totalAum: bigint
+  let totalDepositsAll: bigint
+  let totalBadDebt: bigint
+  let vaultCount: number
+
+  if (DEMO_MODE) {
+    totalAum = BigInt(2910000) * USD
+    totalDepositsAll = BigInt(2910000) * USD
+    totalBadDebt = Z
+    vaultCount = 3
+  } else {
+    totalAum = aum ?? Z
+    totalDepositsAll = (vault0?.[1] ?? Z) + (vault1?.[1] ?? Z) + (vault2?.[1] ?? Z)
+    totalBadDebt = (vault0?.[4] ?? Z) + (vault1?.[4] ?? Z) + (vault2?.[4] ?? Z)
+    vaultCount = [vault0, vault1, vault2].filter(v => v !== undefined).length
+  }
 
   return (
     <section className="relative z-20 py-10 px-6 -mt-10">

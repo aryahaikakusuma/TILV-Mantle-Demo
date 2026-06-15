@@ -4,8 +4,11 @@ import { useAccount } from 'wagmi'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { ReactNode, useEffect, useState } from 'react'
 import { Wallet } from 'lucide-react'
+import { isDemoMode } from '@/lib/demoData'
 
 export function WalletGate({ children }: { children: ReactNode }) {
+    if (isDemoMode) return <>{children}</>
+
     const { isConnected, status } = useAccount()
     const [mounted, setMounted] = useState(false)
 

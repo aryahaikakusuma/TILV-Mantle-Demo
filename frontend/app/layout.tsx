@@ -11,6 +11,7 @@ const Providers = dynamic(() => import('./providers').then((m) => ({ default: m.
 export const metadata: Metadata = {
   title: 'TILV - Tokenized Invoice Liquidity Vault',
   description: 'Invoice financing platform on Mantle Network - Access instant liquidity or earn stable yields',
+  icons: [{ rel: 'icon', url: '/logo.png' }],
 }
 
 export default function RootLayout({

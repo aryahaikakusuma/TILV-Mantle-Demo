@@ -18,7 +18,7 @@ const config: HardhatUserConfig = {
     mantleTestnet: {
       url: process.env.MANTLE_TESTNET_RPC || "https://rpc.testnet.mantle.xyz",
       accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
-      chainId: 5001,
+      chainId: 5003,
     },
     mantleMainnet: {
       url: process.env.MANTLE_MAINNET_RPC || "https://rpc.mantle.xyz",
@@ -35,7 +35,7 @@ const config: HardhatUserConfig = {
     customChains: [
       {
         network: "mantleTestnet",
-        chainId: 5001,
+        chainId: 5003,
         urls: {
           apiURL: "https://explorer.testnet.mantle.xyz/api",
           browserURL: "https://explorer.testnet.mantle.xyz"

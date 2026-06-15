@@ -85,4 +85,11 @@ export const VAULT_MANAGER_ABI = [
     inputs: [],
     outputs: [{ name: '', type: 'uint256' }],
   },
+  {
+    type: 'function',
+    name: 'getTotalShares',
+    stateMutability: 'view',
+    inputs: [{ name: 'tier', type: 'uint8' }],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
 ] as const

@@ -4,10 +4,11 @@ import { motion } from 'framer-motion'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { WalletGate } from '@/components/ui/WalletGate'
-import { Upload, FileText, CheckCircle, AlertCircle, X, Clock, DollarSign } from 'lucide-react'
-import React, { useRef, useState, useEffect, DragEvent, ChangeEvent } from 'react'
+import { Upload, FileText, CheckCircle, AlertCircle, X, Clock, DollarSign, Loader2, Play } from 'lucide-react'
+import React, { useRef, useState, useEffect, useCallback, DragEvent, ChangeEvent } from 'react'
 import { useSignMessage, useAccount } from 'wagmi'
 import axios from 'axios'
+import { isDemoMode } from '@/lib/demoData'
 
 function getBackendUrl(): string {
   const url = process.env.NEXT_PUBLIC_API_URL
@@ -72,6 +73,15 @@ export default function BorrowerDashboard() {
     const [invoicesLoading, setInvoicesLoading] = useState(true)
     const { address } = useAccount()
     const { signMessageAsync } = useSignMessage()
+
+    const timersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+
+    useEffect(() => {
+        const timers = timersRef.current
+        return () => timers.forEach(clearTimeout)
+    }, [])
+
+
 
     useEffect(() => {
         if (!address) { setInvoicesLoading(false); return }
@@ -142,6 +152,42 @@ export default function BorrowerDashboard() {
         if (!address) { setError('Wallet not connected.'); return }
         const amtErr = validateAmount(amount)
         if (amtErr) { setAmountError(amtErr); return }
+        if (isDemoMode) {
+            setIsLoading(true)
+            setError(null)
+            setResult(null)
+            await new Promise(r => setTimeout(r, 1500))
+            const invId = `demo-${Date.now()}`
+            setResult({
+                success: true,
+                data: {},
+                validation: {},
+                risk_score: {
+                    risk_score: 22,
+                    risk_level: 'LOW',
+                    risk_factors: ['Stable cash flow history', 'Strong client relationship'],
+                },
+            })
+            setIsLoading(false)
+            const t1 = setTimeout(() => setResult({
+                success: true, data: {}, validation: {},
+                risk_score: { risk_score: 45, risk_level: 'MEDIUM', risk_factors: ['Moderate market volatility exposure', 'Adequate collateral coverage'] },
+            }), 4000)
+            const t2 = setTimeout(() => {
+                setResult({
+                    success: true, data: {}, validation: {},
+                    risk_score: { risk_score: 72, risk_level: 'HIGH', risk_factors: ['Limited operating history', 'Concentrated revenue risk', 'Sector cyclicality'] },
+                })
+                setInvoices(prev => [{
+                    _id: invId, tokenId: 1,
+                    amount: Number(amount.replace(/,/g, '')),
+                    currency: 'USD', riskScore: 72, riskTier: 'HIGH',
+                    status: 'pending', createdAt: new Date().toISOString(),
+                }, ...prev])
+            }, 8000)
+            timersRef.current = [t1, t2]
+            return
+        }
         setIsLoading(true)
         setError(null)
         setResult(null)
